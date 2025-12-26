@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: docuquery-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: docuquery
+      MYSQL_USER: docuquery_user
+      MYSQL_PASSWORD: docuquery_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - docuquery-network
+
+  # Python AI Service
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: docuquery-ai
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - LLM_PROVIDER=groq
+      - CHROMA_PERSIST_DIRECTORY=/app/chroma_db
+    volumes:
+      - chroma_data:/app/chroma_db
+    networks:
+      - docuquery-network
+
+  # Spring Boot Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: docuquery-backend
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/docuquery
+      - SPRING_DATASOURCE_USERNAME=docuquery_user
+      - SPRING_DATASOURCE_PASSWORD=docuquery_password
+      - AI_SERVICE_URL=http://ai-service:8000
+    depends_on:
+      - mysql
+      - ai-service
+    networks:
+      - docuquery-network
+
+  # React Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: docuquery-frontend
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - docuquery-network
+
+networks:
+  docuquery-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  chroma_data:

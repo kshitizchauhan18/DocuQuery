@@ -1,0 +1,27 @@
+# FastAPI Framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-multipart==0.0.6
+
+# LangChain for RAG Pipeline
+langchain==0.1.0
+langchain-community==0.0.12
+langchain-openai==0.0.3
+
+# PDF Processing
+pypdf==3.17.4
+pdfplumber==0.10.3
+
+# Vector Store
+chromadb==0.4.22
+
+# Embeddings
+sentence-transformers==2.7.0
+
+# Groq API (FREE LLM)
+groq==0.13.0
+
+# Utilities
+python-dotenv==1.0.0
+pydantic==2.5.3
+pydantic-settings==2.1.0
